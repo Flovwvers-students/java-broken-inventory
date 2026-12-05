@@ -29,7 +29,7 @@
 
 ## Сборка и запуск
 
-Команды для проверки на JDK 21 с компиляцией под Java 17:
+Команды для повторения проверки на JDK 21 с компиляцией под Java 17:
 
 ```sh
 javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out -sourcepath src src/inventory/InventoryDemo.java tests/inventory/InventoryTests.java
@@ -37,8 +37,37 @@ java -cp out inventory.InventoryDemo
 java -cp out inventory.InventoryTests
 ```
 
-Ожидаемый вывод демонстрации: `[sword, healing]`, `[Attack: Sword, Drink: Potion]`, `[Attack: Sword, Empty: Potion]`. Фактические результаты компиляции и тестов следует сверить с выводом этих команд перед сдачей.
+## Фактические результаты проверки
+
+Преподаватель проверил проект на OpenJDK 21. Демонстрация завершилась успешно. Фактический вывод:
+
+```text
+[sword, healing]
+[Attack: Sword, Drink: Potion]
+[Attack: Sword, Empty: Potion]
+```
+
+Все 13 тестов завершились успешно. Вывод тестового запуска:
+
+```text
+PASS empty inventory
+PASS duplicate code
+PASS search by text
+PASS missing code
+PASS use order and potion quantity
+PASS null add and remove
+PASS same name and case sensitivity
+PASS remove, re-add and clear
+PASS negative quantity
+PASS immutable code snapshot
+PASS invalid item codes
+PASS null item name
+PASS base item and weapon messages
+Tests passed: 13/13
+```
+
+Таким образом, подтверждённый результат проверки — **13/13 тестов пройдены**, демонстрация работает. Эти результаты соответствуют проверке преподавателя, указанной в ревью Pull Request.
 
 ## Использование ИИ
 
-ChatGPT использовался как вспомогательный инструмент для разбора требований, обсуждения структуры исправлений и подготовки проверочных сценариев. Окончательная проверка выполняется компилятором и тестами по командам выше.
+ChatGPT использовался как вспомогательный инструмент для разбора требований, обсуждения структуры исправлений и подготовки проверочных сценариев. Фактические результаты демонстрации и тестов в этом отчёте приведены по проверке преподавателя на OpenJDK 21.
