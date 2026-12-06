@@ -2,6 +2,7 @@ package inventory;
 
 public final class Potion extends Item {
     private static final int EMPTY_QUANTITY = 0;
+    private static final int CONSUMED_QUANTITY = 1;
 
     public Potion(String code, String name, int quantity) {
         super(code, name, quantity);
@@ -13,6 +14,7 @@ public final class Potion extends Item {
             return "Empty: " + getName();
         }
 
+        setQuantity(getQuantity() - CONSUMED_QUANTITY);
         return "Drink: " + getName();
     }
 }
