@@ -67,6 +67,33 @@
 
 Компиляция с параметрами --release 17, -Xlint:all и -Werror прошла успешно.
 
+### Фактический вывод демонстрационной программы
+
+```text
+[sword, healing]
+[Attack: Sword, Drink: Potion]
+[Attack: Sword, Empty: Potion]
+```
+
+### Фактический вывод тестирования
+
+```text
+PASS empty inventory
+PASS null item and code
+PASS same names
+PASS case sensitive codes
+PASS remove and readd
+PASS negative quantity
+PASS codes snapshot
+PASS clear inventory
+PASS duplicate code
+PASS search by text
+PASS missing code
+PASS use order and potion quantity
+```
+
+Итог: успешно пройдено 12/12 тестов.
+
 ## Вывод
 
 В ходе работы были исправлены ошибки игрового инвентаря, изучены коллекция LinkedHashMap, класс Optional и создание неизменяемого снимка списка. Все исходные и дополнительные тесты успешно пройдены.
