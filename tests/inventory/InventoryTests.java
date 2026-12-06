@@ -6,8 +6,15 @@ import java.util.Optional;
 
 public final class InventoryTests {
     private static final int SINGLE_ITEM = 1;
+    private static final int ZERO_QUANTITY = 0;
+    private static final int EMPTY_SIZE = 0;
+    private static final int TEST_SUCCESS = 0;
+    private static final int TEST_FAILURE = 1;
     private static final String POTION_CODE = "healing";
     private static final String POTION_NAME = "Potion";
+    private static final String WEAPON_CODE = "sword";
+    private static final String WEAPON_NAME = "Sword";
+    private static final String UPPERCASE_WEAPON_CODE = "Sword";
 
     private InventoryTests() {
     }
@@ -15,6 +22,13 @@ public final class InventoryTests {
     public static void main(String[] arguments) {
         int failures = 0;
         failures += runTest("empty inventory", InventoryTests::testEmptyInventory);
+        failures += runTest("null item and code", InventoryTests::testNullItemAndCode);
+        failures += runTest("same names", InventoryTests::testSameNames);
+        failures += runTest("case sensitive codes", InventoryTests::testCaseSensitiveCodes);
+        failures += runTest("remove and readd", InventoryTests::testRemoveAndReadd);
+        failures += runTest("negative quantity", InventoryTests::testNegativeQuantity);
+        failures += runTest("codes snapshot", InventoryTests::testCodesSnapshot);
+        failures += runTest("clear inventory", InventoryTests::testClearInventory);
         failures += runTest("duplicate code", InventoryTests::testDuplicateCode);
         failures += runTest("search by text", InventoryTests::testSearchByText);
         failures += runTest("missing code", InventoryTests::testMissingCode);
@@ -28,9 +42,114 @@ public final class InventoryTests {
     private static void testEmptyInventory() {
         Inventory inventory = new Inventory();
 
-        expectEqual(0, inventory.getSize(), "Initial size");
+        expectEqual(EMPTY_SIZE, inventory.getSize(), "Initial size");
         expectEqual(List.of(), inventory.listCodes(), "Initial codes");
         expectEqual(List.of(), inventory.useAll(), "Messages for an empty inventory");
+    }
+
+    private static void testNullItemAndCode() {
+        Inventory inventory = new Inventory();
+
+        expectEqual(false, inventory.add(null), "Adding null");
+        expectEqual(false, inventory.removeByCode(null), "Removing null");
+        expectEqual(EMPTY_SIZE, inventory.getSize(), "Size after null operations");
+    }
+
+    private static void testSameNames() {
+        Inventory inventory = new Inventory();
+        Item firstItem = new Item("first", POTION_NAME, SINGLE_ITEM);
+        Item secondItem = new Item("second", POTION_NAME, SINGLE_ITEM);
+
+        expectEqual(true, inventory.add(firstItem), "First item");
+        expectEqual(true, inventory.add(secondItem), "Second item");
+
+        int expectedSize = 2;
+        expectEqual(expectedSize, inventory.getSize(), "Size with same names");
+    }
+
+    private static void testCaseSensitiveCodes() {
+        Inventory inventory = new Inventory();
+        Item firstItem = new Item(WEAPON_CODE, WEAPON_NAME, SINGLE_ITEM);
+        Item secondItem = new Item(UPPERCASE_WEAPON_CODE, WEAPON_NAME, SINGLE_ITEM);
+        expectEqual(true, inventory.add(firstItem), "Lowercase code");
+        expectEqual(true, inventory.add(secondItem), "Uppercase code");
+        expectEqual(Optional.of(firstItem), inventory.findByCode(WEAPON_CODE), "Lowercase search");
+        expectEqual(Optional.of(secondItem), inventory.findByCode(UPPERCASE_WEAPON_CODE), "Uppercase search");
+    }
+
+    private static void testRemoveAndReadd() {
+        Inventory inventory = new Inventory();
+        Item weapon = new Weapon(WEAPON_CODE, WEAPON_NAME, SINGLE_ITEM);
+        Item potion = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
+
+        inventory.add(weapon);
+        inventory.add(potion);
+
+        expectEqual(true, inventory.removeByCode(WEAPON_CODE), "Removing existing item");
+        expectEqual(false, inventory.removeByCode(WEAPON_CODE), "Removing missing item");
+        expectEqual(SINGLE_ITEM, inventory.getSize(), "Size after removal");
+        expectEqual(Optional.empty(), inventory.findByCode(WEAPON_CODE), "Search after removal");
+        expectEqual(List.of(POTION_CODE), inventory.listCodes(), "Codes after removal");
+
+        expectEqual(true, inventory.add(weapon), "Adding removed item");
+        expectEqual(List.of(POTION_CODE, WEAPON_CODE), inventory.listCodes(), "Order after readding");
+    }
+
+    private static void testNegativeQuantity() {
+        int negativeQuantity = -5;
+        Item item = new Item("test", "Test item", negativeQuantity);
+
+        expectEqual(ZERO_QUANTITY, item.getQuantity(), "Negative initial quantity");
+
+        item.setQuantity(SINGLE_ITEM);
+        expectEqual(SINGLE_ITEM, item.getQuantity(), "Positive quantity");
+
+        item.setQuantity(negativeQuantity);
+        expectEqual(ZERO_QUANTITY, item.getQuantity(), "Negative quantity after setter");
+    }
+
+    private static void testCodesSnapshot() {
+        Inventory inventory = new Inventory();
+        Item potion = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
+        Item weapon = new Weapon(WEAPON_CODE, WEAPON_NAME, SINGLE_ITEM);
+
+        inventory.add(potion);
+
+        List<String> snapshot = inventory.listCodes();
+        List<String> expectedCodes = List.of(POTION_CODE);
+
+        try {
+            snapshot.add("new");
+            throw new AssertionError("Snapshot must be unmodifiable");
+        } catch (UnsupportedOperationException exception) {
+            expectEqual(expectedCodes, snapshot, "Snapshot after modification attempt");
+        }
+
+        inventory.add(weapon);
+        expectEqual(expectedCodes, snapshot, "Snapshot after adding");
+
+        inventory.removeByCode(POTION_CODE);
+        expectEqual(expectedCodes, snapshot, "Snapshot after removal");
+
+        inventory.clear();
+        expectEqual(expectedCodes, snapshot, "Snapshot after clearing");
+    }
+
+    private static void testClearInventory() {
+        Inventory inventory = new Inventory();
+        Item potion = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
+
+        inventory.add(potion);
+        inventory.clear();
+
+        expectEqual(EMPTY_SIZE, inventory.getSize(), "Size after clearing");
+        expectEqual(List.of(), inventory.listCodes(), "Codes after clearing");
+        expectEqual(List.of(), inventory.useAll(), "Messages after clearing");
+        expectEqual(Optional.empty(), inventory.findByCode(POTION_CODE), "Search after clearing");
+
+        inventory.clear();
+
+        expectEqual(EMPTY_SIZE, inventory.getSize(), "Size after repeated clearing");
     }
 
     private static void testDuplicateCode() {
@@ -47,6 +166,7 @@ public final class InventoryTests {
     private static void testSearchByText() {
         Inventory inventory = new Inventory();
         Item potion = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
+
         inventory.add(potion);
 
         expectEqual(Optional.of(potion), inventory.findByCode(new String(POTION_CODE)), "Search by equal text");
@@ -61,14 +181,18 @@ public final class InventoryTests {
 
     private static void testUseOrderAndPotionQuantity() {
         Inventory inventory = new Inventory();
-        Item weapon = new Weapon("sword", "Sword", SINGLE_ITEM);
+        Item weapon = new Weapon(WEAPON_CODE, WEAPON_NAME, SINGLE_ITEM);
         Item potion = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
+        String attackMessage = "Attack: Sword";
+        List<String> firstMessages = List.of(attackMessage, "Drink: Potion");
+        List<String> secondMessages = List.of(attackMessage, "Empty: Potion");
+
         inventory.add(weapon);
         inventory.add(potion);
 
-        expectEqual(List.of("Attack: Sword", "Drink: Potion"), inventory.useAll(), "First use");
-        expectEqual(List.of("Attack: Sword", "Empty: Potion"), inventory.useAll(), "Second use");
-        expectEqual(0, potion.getQuantity(), "Potion quantity after use");
+        expectEqual(firstMessages, inventory.useAll(), "First use");
+        expectEqual(secondMessages, inventory.useAll(), "Second use");
+        expectEqual(ZERO_QUANTITY, potion.getQuantity(), "Potion quantity after use");
         expectEqual(SINGLE_ITEM, weapon.getQuantity(), "Weapon quantity after use");
     }
 
@@ -76,10 +200,10 @@ public final class InventoryTests {
         try {
             test.run();
             System.out.println("PASS " + name);
-            return 0;
-        } catch (AssertionError | RuntimeException failure) {
-            System.err.println("FAIL " + name + ": " + failure);
-            return 1;
+            return TEST_SUCCESS;
+        } catch (AssertionError | RuntimeException exception) {
+            System.err.println("FAIL " + name + ": " + exception);
+            return TEST_FAILURE;
         }
     }
 
