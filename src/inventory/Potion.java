@@ -9,10 +9,13 @@ public final class Potion extends Item {
 
     @Override
     public String use() {
-        if (getQuantity() == EMPTY_QUANTITY) {
+        int quantity = getQuantity();
+
+        if (quantity == EMPTY_QUANTITY) {
             return "Empty: " + getName();
         }
 
+        setQuantity(quantity - 1);
         return "Drink: " + getName();
     }
 }
