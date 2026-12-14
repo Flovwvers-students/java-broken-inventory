@@ -13,7 +13,6 @@ public class Item {
         if (code == null || code.isBlank()) {
             throw new IllegalArgumentException("Item code must not be blank");
         }
-
         this.code = code;
         this.name = Objects.requireNonNull(name, "name");
         setQuantity(quantity);
