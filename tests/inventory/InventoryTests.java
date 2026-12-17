@@ -20,9 +20,42 @@ public final class InventoryTests {
         failures += runTest("missing code", InventoryTests::testMissingCode);
         failures += runTest("use order and potion quantity", InventoryTests::testUseOrderAndPotionQuantity);
 
+        failures += runTest("updates and snapshot", InventoryTests::testUpdatesAndSnapshot);
+
         if (failures > 0) {
             throw new AssertionError("Failed tests: " + failures);
         }
+    }
+
+    private static void testUpdatesAndSnapshot() {
+        Inventory inventory = new Inventory();
+        Item first = new Item("key", "Key", -1);
+        Item second = new Item("KEY", "Key", 1);
+
+        expectEqual(false, inventory.add(null), "Reject null");
+        expectEqual(false, inventory.removeByCode(null), "Reject null removal");
+        expectEqual(0, first.getQuantity(), "Negative initial quantity");
+        second.setQuantity(-1);
+        expectEqual(0, second.getQuantity(), "Negative updated quantity");
+        expectEqual(true, inventory.add(first), "First item");
+        expectEqual(true, inventory.add(second), "Same name and different code");
+
+        List<String> snapshot = inventory.listCodes();
+        try {
+            snapshot.add("other");
+            throw new AssertionError("Snapshot accepts changes");
+        } catch (UnsupportedOperationException expected) {
+            // Снимок нельзя изменить.
+        }
+
+        expectEqual(true, inventory.removeByCode("key"), "Remove existing code");
+        expectEqual(false, inventory.removeByCode("key"), "Remove absent code");
+        expectEqual(true, inventory.add(first), "Add again");
+        expectEqual(List.of("KEY", "key"), inventory.listCodes(), "Reinserted code goes last");
+        inventory.clear();
+        inventory.clear();
+        expectEqual(0, inventory.getSize(), "Clear twice");
+        expectEqual(List.of("key", "KEY"), snapshot, "Old snapshot keeps its contents");
     }
 
     private static void testEmptyInventory() {
