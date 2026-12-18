@@ -41,11 +41,11 @@ public final class InventoryTests {
         expectEqual(true, inventory.add(second), "Same name and different code");
 
         List<String> snapshot = inventory.listCodes();
+
         try {
             snapshot.add("other");
             throw new AssertionError("Snapshot accepts changes");
         } catch (UnsupportedOperationException expected) {
-            // Снимок нельзя изменить.
         }
 
         expectEqual(true, inventory.removeByCode("key"), "Remove existing code");
