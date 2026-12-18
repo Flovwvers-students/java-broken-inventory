@@ -4,13 +4,12 @@ import java.util.Objects;
 
 public class Item {
     private static final int MINIMUM_QUANTITY = 0;
-
     private final String code;
     private final String name;
     private int quantity;
 
     public Item(String code, String name, int quantity) {
-        if (code == null || code.isBlank()) {
+        if (Objects.isNull(code) || code.isBlank()) {
             throw new IllegalArgumentException("Item code must not be blank");
         }
 
