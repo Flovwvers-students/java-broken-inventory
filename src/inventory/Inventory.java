@@ -1,52 +1,43 @@
 package inventory;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public final class Inventory {
-    private final List<Item> items = new ArrayList<>();
+    private final Map<String, Item> itemsByCode = new LinkedHashMap<>();
 
     public int getSize() {
-        return items.size();
+        return itemsByCode.size();
     }
 
     public boolean add(Item item) {
-        if (item == null) {
+        if (Objects.isNull(item)) {
             return false;
         }
 
-        return items.add(item);
+        return Objects.isNull(itemsByCode.putIfAbsent(item.getCode(), item));
     }
 
     public Optional<Item> findByCode(String code) {
-        for (Item item : items) {
-            if (item.getCode() == code) {
-                return Optional.of(item);
-            }
-        }
-
-        return null;
+        return Optional.ofNullable(itemsByCode.get(code));
     }
 
     public boolean removeByCode(String code) {
-        return items.removeIf(item -> item.getCode().equals(code));
+        return Objects.nonNull(itemsByCode.remove(code));
     }
 
     public List<String> listCodes() {
-        List<String> codes = new ArrayList<>();
-
-        for (Item item : items) {
-            codes.add(item.getCode());
-        }
-
-        return codes;
+        return List.copyOf(itemsByCode.keySet());
     }
 
     public List<String> useAll() {
-        List<String> messages = new ArrayList<>();
+        List<String> messages = new ArrayList<>(itemsByCode.size());
 
-        for (Item item : items) {
+        for (Item item : itemsByCode.values()) {
             messages.add(item.use());
         }
 
@@ -54,6 +45,6 @@ public final class Inventory {
     }
 
     public void clear() {
-        items.clear();
+        itemsByCode.clear();
     }
 }
