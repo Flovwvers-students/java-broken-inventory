@@ -8,6 +8,10 @@ public final class InventoryTests {
     private static final int SINGLE_ITEM = 1;
     private static final String POTION_CODE = "healing";
     private static final String POTION_NAME = "Potion";
+    private static final String MISSING_CODE = "missing";
+    private static final String SWORD_ATTACK_MESSAGE = "Attack: Sword";
+    private static final String SECOND_CODE = "second";
+    private static final List<String> EMPTY_LIST = List.of();
 
     private InventoryTests() {
     }
@@ -35,14 +39,15 @@ public final class InventoryTests {
         Inventory inventory = new Inventory();
 
         expectEqual(0, inventory.getSize(), "Initial size");
-        expectEqual(List.of(), inventory.listCodes(), "Initial codes");
-        expectEqual(List.of(), inventory.useAll(), "Messages for an empty inventory");
+        expectEqual(EMPTY_LIST, inventory.listCodes(), "Initial codes");
+        expectEqual(EMPTY_LIST, inventory.useAll(), "Messages for an empty inventory");
     }
 
     private static void testDuplicateCode() {
         Inventory inventory = new Inventory();
         Item original = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
-        Item duplicate = new Item(new String(POTION_CODE), "Other item", SINGLE_ITEM);
+        String duplicateName = "Other item";
+        Item duplicate = new Item(new String(POTION_CODE), duplicateName, SINGLE_ITEM);
 
         expectEqual(true, inventory.add(original), "First insertion");
         expectEqual(false, inventory.add(duplicate), "Duplicate code");
@@ -61,19 +66,24 @@ public final class InventoryTests {
     private static void testMissingCode() {
         Inventory inventory = new Inventory();
 
-        expectEqual(Optional.empty(), inventory.findByCode("missing"), "Search for an absent code");
+        expectEqual(Optional.empty(), inventory.findByCode(MISSING_CODE), "Search for an absent code");
         expectEqual(Optional.empty(), inventory.findByCode(null), "Search using null");
     }
 
     private static void testUseOrderAndPotionQuantity() {
         Inventory inventory = new Inventory();
-        Item weapon = new Weapon("sword", "Sword", SINGLE_ITEM);
+        String weaponCode = "sword";
+        String weaponName = "Sword";
+        Item weapon = new Weapon(weaponCode, weaponName, SINGLE_ITEM);
         Item potion = new Potion(POTION_CODE, POTION_NAME, SINGLE_ITEM);
         inventory.add(weapon);
         inventory.add(potion);
 
-        expectEqual(List.of("Attack: Sword", "Drink: Potion"), inventory.useAll(), "First use");
-        expectEqual(List.of("Attack: Sword", "Empty: Potion"), inventory.useAll(), "Second use");
+        List<String> expectedFirstUse = List.of(SWORD_ATTACK_MESSAGE, "Drink: Potion");
+        List<String> expectedSecondUse = List.of(SWORD_ATTACK_MESSAGE, "Empty: Potion");
+
+        expectEqual(expectedFirstUse, inventory.useAll(), "First use");
+        expectEqual(expectedSecondUse, inventory.useAll(), "Second use");
         expectEqual(0, potion.getQuantity(), "Potion quantity after use");
         expectEqual(SINGLE_ITEM, weapon.getQuantity(), "Weapon quantity after use");
     }
@@ -85,7 +95,7 @@ public final class InventoryTests {
 
         expectEqual(false, inventory.add(null), "Null insertion");
         expectEqual(false, inventory.removeByCode(null), "Null removal");
-        expectEqual(false, inventory.removeByCode("missing"), "Missing removal");
+        expectEqual(false, inventory.removeByCode(MISSING_CODE), "Missing removal");
         expectEqual(SINGLE_ITEM, inventory.getSize(), "Size unchanged");
     }
 
@@ -105,10 +115,9 @@ public final class InventoryTests {
 
     private static void testRemovalAndReinsertion() {
         Inventory inventory = new Inventory();
-        String secondCode = "second";
         String thirdCode = "third";
         Item first = new Item(POTION_CODE, POTION_NAME, SINGLE_ITEM);
-        Item second = new Item(secondCode, POTION_NAME, SINGLE_ITEM);
+        Item second = new Item(SECOND_CODE, POTION_NAME, SINGLE_ITEM);
         Item third = new Item(thirdCode, POTION_NAME, SINGLE_ITEM);
         inventory.add(first);
         inventory.add(second);
@@ -116,35 +125,37 @@ public final class InventoryTests {
 
         expectEqual(true, inventory.removeByCode(POTION_CODE), "Remove first");
         expectEqual(false, inventory.removeByCode(POTION_CODE), "Remove again");
-        expectEqual(List.of(secondCode, thirdCode), inventory.listCodes(), "Remaining order");
+        List<String> expectedRemaining = List.of(SECOND_CODE, thirdCode);
+        expectEqual(expectedRemaining, inventory.listCodes(), "Remaining order");
         expectEqual(true, inventory.add(first), "Insert again");
-        expectEqual(List.of(secondCode, thirdCode, POTION_CODE), inventory.listCodes(), "Reinserted last");
+        List<String> expectedReinserted = List.of(SECOND_CODE, thirdCode, POTION_CODE);
+        expectEqual(expectedReinserted, inventory.listCodes(), "Reinserted last");
     }
 
     private static void testSnapshotAndClear() {
         Inventory inventory = new Inventory();
         Item first = new Item(POTION_CODE, POTION_NAME, SINGLE_ITEM);
-        String secondCode = "second";
-        Item second = new Item(secondCode, POTION_NAME, SINGLE_ITEM);
+        Item second = new Item(SECOND_CODE, POTION_NAME, SINGLE_ITEM);
         inventory.add(first);
         List<String> snapshot = inventory.listCodes();
+        List<String> expectedSnapshot = List.of(POTION_CODE);
 
         try {
-            snapshot.add(secondCode);
+            snapshot.add(SECOND_CODE);
             throw new AssertionError("Snapshot must be immutable");
         } catch (UnsupportedOperationException exception) {
-            expectEqual(List.of(POTION_CODE), snapshot, "Snapshot not changed");
+            expectEqual(expectedSnapshot, snapshot, "Snapshot not changed");
         }
 
         inventory.add(second);
         inventory.removeByCode(POTION_CODE);
-        expectEqual(List.of(POTION_CODE), snapshot, "Old snapshot remains after mutation");
+        expectEqual(expectedSnapshot, snapshot, "Old snapshot remains after mutation");
 
         inventory.clear();
         inventory.clear();
         expectEqual(0, inventory.getSize(), "Clear");
-        expectEqual(List.of(), inventory.listCodes(), "Empty codes");
-        expectEqual(List.of(POTION_CODE), snapshot, "Old snapshot remains after clear");
+        expectEqual(EMPTY_LIST, inventory.listCodes(), "Empty codes");
+        expectEqual(expectedSnapshot, snapshot, "Old snapshot remains after clear");
     }
 
     private static void testQuantityAndConstructor() {
