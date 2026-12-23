@@ -21,6 +21,7 @@ public final class InventoryTests {
     private static final String DRINK_MESSAGE = "Drink: Potion";
     private static final String EMPTY_MESSAGE = "Empty: Potion";
     private static final String ABSENT_CODE = "missing";
+    private static final String MISMATCH_FORMAT = "%s: expected %s, got %s";
 
     private InventoryTests() {
     }
@@ -224,7 +225,7 @@ public final class InventoryTests {
 
     private static void expectEqual(Object expected, Object actual, String context) {
         if (!Objects.equals(expected, actual)) {
-            throw new AssertionError(context + ": expected " + expected + ", got " + actual);
+            throw new AssertionError(MISMATCH_FORMAT.formatted(context, expected, actual));
         }
     }
 
@@ -236,6 +237,6 @@ public final class InventoryTests {
             return;
         }
 
-        throw new AssertionError(context + ": expected " + expected.getSimpleName() + ", got success");
+        throw new AssertionError(MISMATCH_FORMAT.formatted(context, expected.getSimpleName(), "success"));
     }
 }
