@@ -10,6 +10,7 @@ public final class InventoryTests {
     private static final int TWO_ITEMS = 2;
     private static final String WEAPON_CODE = "sword";
     private static final String WEAPON_NAME = "Sword";
+    private static final String ATTACK_MESSAGE = "Attack: Sword";
     private static final String POTION_CODE = "healing";
     private static final String POTION_NAME = "Potion";
     private static final String MISSING_CODE = "missing";
@@ -77,8 +78,10 @@ public final class InventoryTests {
         inventory.add(weapon);
         inventory.add(potion);
 
-        expectEqual(List.of("Attack: Sword", "Drink: Potion"), inventory.useAll(), "First use");
-        expectEqual(List.of("Attack: Sword", "Empty: Potion"), inventory.useAll(), "Second use");
+        List<String> firstUseMessages = List.of(ATTACK_MESSAGE, "Drink: Potion");
+        List<String> secondUseMessages = List.of(ATTACK_MESSAGE, "Empty: Potion");
+        expectEqual(firstUseMessages, inventory.useAll(), "First use");
+        expectEqual(secondUseMessages, inventory.useAll(), "Second use");
         expectEqual(EMPTY, potion.getQuantity(), "Potion quantity after use");
         expectEqual(SINGLE_ITEM, weapon.getQuantity(), "Weapon quantity after use");
     }
@@ -186,8 +189,8 @@ public final class InventoryTests {
             test.run();
             System.out.println("PASS " + name);
             return 0;
-        } catch (AssertionError | RuntimeException failure) {
-            System.err.println("FAIL " + name + ": " + failure);
+        } catch (AssertionError | RuntimeException exception) {
+            System.err.println("FAIL " + name + ": " + exception);
             return 1;
         }
     }
