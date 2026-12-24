@@ -1,59 +1,56 @@
 package inventory;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public final class Inventory {
-    private final List<Item> items = new ArrayList<>();
+    private final Map<String, Item> itemsByCode = new LinkedHashMap<>();
 
     public int getSize() {
-        return items.size();
+        return itemsByCode.size();
     }
 
     public boolean add(Item item) {
-        if (item == null) {
+        if (item == null || itemsByCode.containsKey(item.getCode())) {
             return false;
         }
 
-        return items.add(item);
+        itemsByCode.put(item.getCode(), item);
+        return true;
     }
 
     public Optional<Item> findByCode(String code) {
-        for (Item item : items) {
-            if (item.getCode() == code) {
-                return Optional.of(item);
-            }
-        }
-
-        return null;
+        return Optional.ofNullable(itemsByCode.get(code));
     }
 
     public boolean removeByCode(String code) {
-        return items.removeIf(item -> item.getCode().equals(code));
+        if (code == null || !itemsByCode.containsKey(code)) {
+            return false;
+        }
+
+        itemsByCode.remove(code);
+        return true;
     }
 
     public List<String> listCodes() {
-        List<String> codes = new ArrayList<>();
-
-        for (Item item : items) {
-            codes.add(item.getCode());
-        }
-
-        return codes;
+        return Collections.unmodifiableList(new ArrayList<>(itemsByCode.keySet()));
     }
 
     public List<String> useAll() {
-        List<String> messages = new ArrayList<>();
+        List<String> results = new ArrayList<>(itemsByCode.size());
 
-        for (Item item : items) {
-            messages.add(item.use());
+        for (Item item : itemsByCode.values()) {
+            results.add(item.use());
         }
 
-        return messages;
+        return results;
     }
 
     public void clear() {
-        items.clear();
+        itemsByCode.clear();
     }
 }
