@@ -28,7 +28,30 @@
 
 Сборка и запуск выполнены на OpenJDK 21 с целевой версией `--release 17`:
 
-```bash
-javac --release 17 -encoding UTF-8 -d out -sourcepath src src/inventory/InventoryDemo.java tests/inventory/InventoryTests.java
-java -cp out inventory.InventoryDemo
-java -cp out inventory.InventoryTests
+    javac --release 17 -encoding UTF-8 -d out -sourcepath src src/inventory/InventoryDemo.java tests/inventory/InventoryTests.java
+    java -cp out inventory.InventoryDemo
+    java -cp out inventory.InventoryTests
+
+### Вывод демонстрации (`InventoryDemo`)
+
+* **До исправлений:** `[sword, healing]` -> `[Attack: Sword, Drink: Potion]` -> `[Attack: Sword, Drink: Potion]`
+* **После исправлений:** `[sword, healing]` -> `[Attack: Sword, Drink: Potion]` -> `[Attack: Sword, Empty: Potion]`
+
+
+### Результаты тестов (`InventoryTests`)
+
+До исправлений падали 4 теста (`Failed tests: 4`). После исправлений все 11 тестов завершаются со статусом `PASS`:
+
+| Тест | Ожидаемый результат | Фактический результат | Статус |
+|---|---|---|---|
+| `empty inventory` | `size = 0`, `listCodes = []`, `useAll = []` | `size = 0`, `listCodes = []`, `useAll = []` | `PASS` |
+| `duplicate code` | Повторное добавление возвращает `false`, `size = 1`, сохраняется исходный предмет | Возвращено `false`, `size = 1`, сохраняется исходный предмет | `PASS` |
+| `search by text` | `findByCode(new String("healing"))` возвращает `Optional` с исходным объектом | Возвращён `Optional` с исходным объектом | `PASS` |
+| `missing code` | `findByCode("missing")` и `findByCode(null)` возвращают `Optional.empty()` | Возвращён `Optional.empty()` | `PASS` |
+| `use order and potion quantity` | 1-й: `[Attack: Sword, Drink: Potion]`; 2-й: `[Attack: Sword, Empty: Potion]`, остаток `0` | 1-й: `[Attack: Sword, Drink: Potion]`; 2-й: `[Attack: Sword, Empty: Potion]`, остаток `0` | `PASS` |
+| `null add and remove` | `add(null)`, `removeByCode(null)` и `removeByCode("missing")` возвращают `false` | Возвращено `false`, размер не изменился | `PASS` |
+| `same names and case sensitivity` | Коды `"healing"` и `"HEALING"` с одинаковым именем добавляются оба (`size = 2`) | Оба предмета добавлены (`size = 2`) и найдены по своим кодам | `PASS` |
+| `remove and readd order` | После удаления `"sword"` остаётся `["healing"]`; после повторного добавления — `["healing", "sword"]` | Порядок `["healing"]`, затем `["healing", "sword"]` | `PASS` |
+| `clear inventory` | После `clear()` и повторного `clear()` размер `0`, список кодов `[]` | `size = 0`, `listCodes = []` | `PASS` |
+| `negative quantity and validation` | Отрицательное количество становится `0`; пробельный код даёт `IllegalArgumentException`, имя `null` — `NullPointerException` | Количество равно `0`; выброшены ожидаемые исключения | `PASS` |
+| `codes snapshot immutability` | `snapshot.add(...)` даёт `UnsupportedOperationException`; изменение и очистка инвентаря не меняют `snapshot` | Выброшено `UnsupportedOperationException`, старый снимок остался `["sword"]` | `PASS` |

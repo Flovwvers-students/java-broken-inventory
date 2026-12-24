@@ -16,6 +16,9 @@ public final class InventoryTests {
     private static final String POTION_NAME = "Potion";
     private static final String OTHER_NAME = "Other item";
     private static final String MISSING_CODE = "missing";
+    private static final String EXPECTED_ATTACK_MESSAGE = "Attack: Sword";
+    private static final String EXPECTED_DRINK_MESSAGE = "Drink: Potion";
+    private static final String EXPECTED_EMPTY_MESSAGE = "Empty: Potion";
 
     private InventoryTests() {
     }
@@ -80,8 +83,11 @@ public final class InventoryTests {
         inventory.add(weapon);
         inventory.add(potion);
 
-        expectEqual(List.of("Attack: Sword", "Drink: Potion"), inventory.useAll(), "First use");
-        expectEqual(List.of("Attack: Sword", "Empty: Potion"), inventory.useAll(), "Second use");
+        List<String> firstUseExpected = List.of(EXPECTED_ATTACK_MESSAGE, EXPECTED_DRINK_MESSAGE);
+        List<String> secondUseExpected = List.of(EXPECTED_ATTACK_MESSAGE, EXPECTED_EMPTY_MESSAGE);
+
+        expectEqual(firstUseExpected, inventory.useAll(), "First use");
+        expectEqual(secondUseExpected, inventory.useAll(), "Second use");
         expectEqual(ZERO_ITEMS, potion.getQuantity(), "Potion quantity after use");
         expectEqual(SINGLE_ITEM, weapon.getQuantity(), "Weapon quantity after use");
     }
