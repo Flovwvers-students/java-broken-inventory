@@ -20,6 +20,8 @@ public final class InventoryTests {
     private static final String ATTACK_SWORD_MESSAGE = "Attack: Sword";
     private static final String DRINK_POTION_MESSAGE = "Drink: Potion";
     private static final String EMPTY_POTION_MESSAGE = "Empty: Potion";
+    private static final String MISMATCH_MESSAGE_FORMAT = "%s: expected %s, got %s";
+    private static final String NO_EXCEPTION_MESSAGE_FORMAT = "%s: expected %s but nothing was thrown";
     private static final List<String> EMPTY_LIST = List.of();
 
     private InventoryTests() {
@@ -262,15 +264,15 @@ public final class InventoryTests {
             test.run();
             System.out.println("PASS " + name);
             return 0;
-        } catch (AssertionError | RuntimeException failure) {
-            System.err.println("FAIL " + name + ": " + failure);
+        } catch (AssertionError | RuntimeException exception) {
+            System.err.println("FAIL " + name + ": " + exception);
             return 1;
         }
     }
 
     private static void expectEqual(Object expected, Object actual, String context) {
         if (!Objects.equals(expected, actual)) {
-            throw new AssertionError(context + ": expected " + expected + ", got " + actual);
+            throw new AssertionError(String.format(MISMATCH_MESSAGE_FORMAT, context, expected, actual));
         }
     }
 
@@ -286,9 +288,11 @@ public final class InventoryTests {
             }
 
             String actualName = exception.getClass().getSimpleName();
-            throw new AssertionError(context + ": expected " + expectedType.getSimpleName() + ", got " + actualName);
+            throw new AssertionError(
+                    String.format(MISMATCH_MESSAGE_FORMAT, context, expectedType.getSimpleName(), actualName));
         }
 
-        throw new AssertionError(context + ": expected " + expectedType.getSimpleName() + " but nothing was thrown");
+        throw new AssertionError(
+                String.format(NO_EXCEPTION_MESSAGE_FORMAT, context, expectedType.getSimpleName()));
     }
 }
