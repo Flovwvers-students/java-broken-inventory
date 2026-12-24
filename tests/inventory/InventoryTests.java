@@ -22,6 +22,8 @@ public final class InventoryTests {
     private static final String ATTACK_SWORD_TEXT = "Attack: Sword";
     private static final String DRINK_POTION_TEXT = "Drink: Potion";
     private static final String EMPTY_POTION_TEXT = "Empty: Potion";
+    private static final String MISMATCH_FORMAT = "%s: expected %s, got %s";
+    private static final String MISSING_EXCEPTION_FORMAT = "%s: expected %s was not thrown";
     private static final List<String> EMPTY_CODES = List.of();
 
     private InventoryTests() {
@@ -256,15 +258,15 @@ public final class InventoryTests {
             test.run();
             System.out.println("PASS " + name);
             return 0;
-        } catch (AssertionError | RuntimeException failure) {
-            System.err.println("FAIL " + name + ": " + failure);
+        } catch (AssertionError | RuntimeException exception) {
+            System.err.println("FAIL " + name + ": " + exception);
             return 1;
         }
     }
 
     private static void expectEqual(Object expected, Object actual, String context) {
         if (!Objects.equals(expected, actual)) {
-            throw new AssertionError(context + ": expected " + expected + ", got " + actual);
+            throw new AssertionError(String.format(MISMATCH_FORMAT, context, expected, actual));
         }
     }
 
@@ -278,12 +280,13 @@ public final class InventoryTests {
             if (!expectedException.isInstance(exception)) {
                 String actualType = exception.getClass().getSimpleName();
                 throw new AssertionError(
-                        context + ": expected " + expectedException.getSimpleName() + ", got " + actualType);
+                        String.format(MISMATCH_FORMAT, context, expectedException.getSimpleName(), actualType));
             }
 
             return;
         }
 
-        throw new AssertionError(context + ": expected " + expectedException.getSimpleName() + " was not thrown");
+        throw new AssertionError(
+                String.format(MISSING_EXCEPTION_FORMAT, context, expectedException.getSimpleName()));
     }
 }
