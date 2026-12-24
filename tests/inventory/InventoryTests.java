@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 public final class InventoryTests {
+    private static final int EMPTY_INVENTORY_SIZE = 0;
     private static final int SINGLE_ITEM = 1;
     private static final int EMPTY_QUANTITY = 0;
     private static final int TWO_DOSES = 2;
@@ -47,7 +48,7 @@ public final class InventoryTests {
     private static void testEmptyInventory() {
         Inventory inventory = new Inventory();
 
-        expectEqual(0, inventory.getSize(), "Initial size");
+        expectEqual(EMPTY_INVENTORY_SIZE, inventory.getSize(), "Initial size");
         expectEqual(List.of(), inventory.listCodes(), "Initial codes");
         expectEqual(List.of(), inventory.useAll(), "Messages for an empty inventory");
     }
@@ -138,7 +139,7 @@ public final class InventoryTests {
         inventory.clear();
         inventory.clear();
 
-        expectEqual(0, inventory.getSize(), "Size after clear");
+        expectEqual(EMPTY_INVENTORY_SIZE, inventory.getSize(), "Size after clear");
         expectEqual(List.of(), inventory.listCodes(), "Cleared codes");
         expectEqual(Optional.empty(), inventory.findByCode(KEY_CODE), "Cleared lookup");
         expectEqual(List.of(), inventory.useAll(), "Cleared messages");
