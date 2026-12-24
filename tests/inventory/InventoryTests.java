@@ -29,6 +29,9 @@ public final class InventoryTests {
     private static final String WEAPON_ATTACK_MESSAGE = "Attack: " + WEAPON_NAME;
     private static final String POTION_DRINK_MESSAGE = "Drink: " + POTION_NAME;
     private static final String POTION_EMPTY_MESSAGE = "Empty: " + POTION_NAME;
+    private static final String CODES_AFTER_CLEAR_MESSAGE = "Codes after clear";
+    private static final String EXPECTED_PREFIX = ": expected ";
+    private static final String ACTUAL_PREFIX = ", got ";
 
     private InventoryTests() {
     }
@@ -161,7 +164,7 @@ public final class InventoryTests {
         inventory.clear();
 
         expectEqual(EMPTY_SIZE, inventory.getSize(), "Size after clear");
-        expectEqual(List.of(), inventory.listCodes(), "Codes after clear");
+        expectEqual(List.of(), inventory.listCodes(), CODES_AFTER_CLEAR_MESSAGE);
         expectEqual(List.of(), inventory.useAll(), "Messages after clear");
         expectEqual(Optional.empty(), inventory.findByCode(POTION_CODE), "Search after clear");
 
@@ -223,7 +226,7 @@ public final class InventoryTests {
         inventory.clear();
 
         expectEqual(List.of(FIRST_CODE), snapshot, "Snapshot after clear");
-        expectEqual(List.of(), inventory.listCodes(), "Codes after clear");
+        expectEqual(List.of(), inventory.listCodes(), CODES_AFTER_CLEAR_MESSAGE);
     }
 
     private static void testUseOrderAndPotionQuantity() {
@@ -244,15 +247,15 @@ public final class InventoryTests {
             test.run();
             System.out.println("PASS " + name);
             return 0;
-        } catch (AssertionError | RuntimeException failure) {
-            System.err.println("FAIL " + name + ": " + failure);
+        } catch (AssertionError | RuntimeException exception) {
+            System.err.println("FAIL " + name + ": " + exception);
             return 1;
         }
     }
 
     private static void expectEqual(Object expected, Object actual, String context) {
         if (!Objects.equals(expected, actual)) {
-            throw new AssertionError(context + ": expected " + expected + ", got " + actual);
+            throw new AssertionError(context + EXPECTED_PREFIX + expected + ACTUAL_PREFIX + actual);
         }
     }
 
@@ -264,11 +267,11 @@ public final class InventoryTests {
                 return;
             }
 
-            throw new AssertionError(context + ": expected " + expectedType.getSimpleName()
-                    + ", got " + exception.getClass().getSimpleName());
+            throw new AssertionError(context + EXPECTED_PREFIX + expectedType.getSimpleName()
+                    + ACTUAL_PREFIX + exception.getClass().getSimpleName());
         }
 
-        throw new AssertionError(context + ": expected " + expectedType.getSimpleName());
+        throw new AssertionError(context + EXPECTED_PREFIX + expectedType.getSimpleName());
     }
 
     private static void expectUnsupportedOperation(Runnable operation, String context) {
