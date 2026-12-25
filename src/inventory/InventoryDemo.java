@@ -1,24 +1,25 @@
 package inventory;
 
 public final class InventoryDemo {
+    private static final String WEAPON_CODE = "sword";
+    private static final String WEAPON_TITLE = "Sword";
+    private static final String POTION_CODE = "healing";
+    private static final String POTION_TITLE = "Potion";
+    private static final int STARTING_QUANTITY = 1;
+
     private InventoryDemo() {
     }
 
     public static void main(String[] arguments) {
-        String weaponCode = "sword";
-        String weaponName = "Sword";
-        String potionCode = "healing";
-        String potionName = "Potion";
-        int initialQuantity = 1;
-        Item weapon = new Weapon(weaponCode, weaponName, initialQuantity);
-        Item potion = new Potion(potionCode, potionName, initialQuantity);
-        Inventory inventory = new Inventory();
+        Inventory backpack = new Inventory();
+        Item sword = new Weapon(WEAPON_CODE, WEAPON_TITLE, STARTING_QUANTITY);
+        Item healingPotion = new Potion(POTION_CODE, POTION_TITLE, STARTING_QUANTITY);
 
-        inventory.add(weapon);
-        inventory.add(potion);
+        backpack.add(sword);
+        backpack.add(healingPotion);
 
-        System.out.println(inventory.listCodes());
-        System.out.println(inventory.useAll());
-        System.out.println(inventory.useAll());
+        System.out.println(backpack.listCodes());
+        System.out.println(backpack.useAll());
+        System.out.println(backpack.useAll());
     }
 }

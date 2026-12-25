@@ -7,6 +7,6 @@ public final class Weapon extends Item {
 
     @Override
     public String use() {
-        return "Attack: " + getName();
+        return String.format("Attack: %s", getName());
     }
 }

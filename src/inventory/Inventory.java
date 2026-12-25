@@ -1,25 +1,29 @@
 package inventory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public final class Inventory {
-    private final Map<String, Item> items = new LinkedHashMap<>();
+    private final Map<String, Item> storage;
+
+    public Inventory() {
+        this.storage = new LinkedHashMap<>();
+    }
 
     public int getSize() {
-        return items.size();
+        return storage.size();
     }
 
     public boolean add(Item item) {
-        if (item == null || items.containsKey(item.getCode())) {
+        if (item == null) {
             return false;
         }
 
-        items.put(item.getCode(), item);
-        return true;
+        return storage.putIfAbsent(item.getCode(), item) == null;
     }
 
     public Optional<Item> findByCode(String code) {
@@ -27,33 +31,34 @@ public final class Inventory {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(items.get(code));
+        Item foundItem = storage.get(code);
+        return Optional.ofNullable(foundItem);
     }
 
     public boolean removeByCode(String code) {
-        if (code == null || !items.containsKey(code)) {
+        if (code == null) {
             return false;
         }
 
-        items.remove(code);
-        return true;
+        return storage.remove(code) != null;
     }
 
     public List<String> listCodes() {
-        return List.copyOf(items.keySet());
+        List<String> codes = new ArrayList<>(storage.keySet());
+        return Collections.unmodifiableList(codes);
     }
 
     public List<String> useAll() {
-        List<String> messages = new ArrayList<>();
+        List<String> results = new ArrayList<>(storage.size());
 
-        for (Item item : items.values()) {
-            messages.add(item.use());
+        for (Item currentItem : storage.values()) {
+            results.add(currentItem.use());
         }
 
-        return messages;
+        return results;
     }
 
     public void clear() {
-        items.clear();
+        storage.clear();
     }
 }

@@ -1,7 +1,7 @@
 # Отчёт по практике Java — сломанный инвентарь
 
-- **ФИО:** Захарченко Александр
-- **Группа:** 33/2
+- **ФИО:** Тарасевич Олеся
+- **Группа:** 32/2
 
 ## Найденные ошибки и их причины
 
@@ -53,10 +53,10 @@
 
 ## Результаты сборки и тестов
 
-Команды проверки (JDK 17+):
+Команды проверки (JDK 21):
 
 ```sh
-javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out -sourcepath src src/inventory/InventoryDemo.java tests/inventory/InventoryTests.java
+javac --release 21 -encoding UTF-8 -Xlint:all -Werror -d out -sourcepath src src/inventory/InventoryDemo.java tests/inventory/InventoryTests.java
 java -cp out inventory.InventoryDemo
 java -cp out inventory.InventoryTests
 ```

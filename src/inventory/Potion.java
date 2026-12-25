@@ -1,8 +1,8 @@
 package inventory;
 
 public final class Potion extends Item {
-    private static final int EMPTY_QUANTITY = 0;
-    private static final int CONSUMED_QUANTITY = 1;
+    private static final int EMPTY_STOCK = 0;
+    private static final int DOSE_AMOUNT = 1;
 
     public Potion(String code, String name, int quantity) {
         super(code, name, quantity);
@@ -10,11 +10,13 @@ public final class Potion extends Item {
 
     @Override
     public String use() {
-        if (getQuantity() <= EMPTY_QUANTITY) {
-            return "Empty: " + getName();
+        int currentQuantity = getQuantity();
+
+        if (currentQuantity <= EMPTY_STOCK) {
+            return String.format("Empty: %s", getName());
         }
 
-        setQuantity(getQuantity() - CONSUMED_QUANTITY);
-        return "Drink: " + getName();
+        setQuantity(currentQuantity - DOSE_AMOUNT);
+        return String.format("Drink: %s", getName());
     }
 }
