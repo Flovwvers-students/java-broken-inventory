@@ -10,7 +10,7 @@ public class Item {
     private int quantity;
 
     public Item(String code, String name, int quantity) {
-        if (code == null || code.isBlank()) {
+        if (Objects.isNull(code) || code.isBlank()) {
             throw new IllegalArgumentException("Item code must not be blank");
         }
 
