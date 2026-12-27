@@ -17,6 +17,19 @@ public final class InventoryTests {
     private static final String WEAPON_CODE = "sword";
     private static final String WEAPON_NAME = "Sword";
     private static final String UPPERCASE_WEAPON_CODE = "Sword";
+    private static final String FIRST_ITEM_CODE = "first";
+    private static final String SECOND_ITEM_CODE = "second";
+    private static final String ORDINARY_ITEM_CODE = "ordinary";
+    private static final String ORDINARY_ITEM_NAME = "Ordinary item";
+    private static final String PADDED_ITEM_CODE = " code ";
+    private static final String EMPTY_ITEM_NAME = "";
+    private static final String MISSING_ITEM_CODE = "missing";
+    private static final String EXPECTED_MESSAGE_SEPARATOR = ": expected ";
+    private static final String ACTUAL_MESSAGE_SEPARATOR = ", got ";
+    private static final List<String> EXPECTED_SAME_NAME_CODES = List.of(
+            FIRST_ITEM_CODE,
+            SECOND_ITEM_CODE,
+            ORDINARY_ITEM_CODE);
 
     private InventoryTests() {
     }
@@ -73,16 +86,16 @@ public final class InventoryTests {
 
     private static void testSameNames() {
         Inventory inventory = new Inventory();
-        Item firstItem = new Item("first", POTION_NAME, SINGLE_ITEM);
-        Item secondItem = new Item("second", POTION_NAME, SINGLE_ITEM);
-        Item ordinaryItem = new Item("ordinary", "Ordinary item", SINGLE_ITEM);
+        Item firstItem = new Item(FIRST_ITEM_CODE, POTION_NAME, SINGLE_ITEM);
+        Item secondItem = new Item(SECOND_ITEM_CODE, POTION_NAME, SINGLE_ITEM);
+        Item ordinaryItem = new Item(ORDINARY_ITEM_CODE, ORDINARY_ITEM_NAME, SINGLE_ITEM);
 
         expectEqual(true, inventory.add(firstItem), "First item");
         expectEqual(true, inventory.add(secondItem), "Second item with the same name");
         expectEqual(true, inventory.add(ordinaryItem), "Ordinary item");
         expectEqual(THREE_ITEMS, inventory.getSize(), "Size with identical names");
-        expectEqual("Item: Ordinary item", ordinaryItem.use(), "Base item use message");
-        expectEqual(List.of("first", "second", "ordinary"), inventory.listCodes(), "Insertion order");
+        expectEqual("Item: " + ORDINARY_ITEM_NAME, ordinaryItem.use(), "Base item use message");
+        expectEqual(EXPECTED_SAME_NAME_CODES, inventory.listCodes(), "Insertion order");
     }
 
     private static void testCaseSensitiveCodes() {
@@ -115,15 +128,15 @@ public final class InventoryTests {
 
     private static void testNegativeQuantity() {
         Item item = new Item("negative", "Negative quantity", NEGATIVE_QUANTITY);
-        Item emptyNameItem = new Item(" code ", "", NEGATIVE_QUANTITY);
+        Item emptyNameItem = new Item(PADDED_ITEM_CODE, EMPTY_ITEM_NAME, NEGATIVE_QUANTITY);
 
         expectEqual(ZERO_QUANTITY, item.getQuantity(), "Negative initial quantity");
         item.setQuantity(SINGLE_ITEM);
         expectEqual(SINGLE_ITEM, item.getQuantity(), "Positive quantity");
         item.setQuantity(NEGATIVE_QUANTITY);
         expectEqual(ZERO_QUANTITY, item.getQuantity(), "Negative quantity after setter");
-        expectEqual(" code ", emptyNameItem.getCode(), "Code is stored without trimming");
-        expectEqual("", emptyNameItem.getName(), "Empty name is allowed");
+        expectEqual(PADDED_ITEM_CODE, emptyNameItem.getCode(), "Code is stored without trimming");
+        expectEqual(EMPTY_ITEM_NAME, emptyNameItem.getName(), "Empty name is allowed");
 
         expectThrows(IllegalArgumentException.class,
                 () -> new Item(null, POTION_NAME, SINGLE_ITEM), "Null code");
@@ -195,9 +208,9 @@ public final class InventoryTests {
     private static void testMissingCode() {
         Inventory inventory = new Inventory();
 
-        expectEqual(Optional.empty(), inventory.findByCode("missing"), "Search for an absent code");
+        expectEqual(Optional.empty(), inventory.findByCode(MISSING_ITEM_CODE), "Search for an absent code");
         expectEqual(Optional.empty(), inventory.findByCode(null), "Search using null");
-        expectEqual(false, inventory.removeByCode("missing"), "Removing an absent code");
+        expectEqual(false, inventory.removeByCode(MISSING_ITEM_CODE), "Removing an absent code");
     }
 
     private static void testUseOrderAndPotionQuantity() {
@@ -219,7 +232,8 @@ public final class InventoryTests {
 
     private static void expectEqual(Object expected, Object actual, String context) {
         if (!Objects.equals(expected, actual)) {
-            throw new AssertionError(context + ": expected " + expected + ", got " + actual);
+            throw new AssertionError(context + EXPECTED_MESSAGE_SEPARATOR + expected
+                    + ACTUAL_MESSAGE_SEPARATOR + actual);
         }
     }
 
@@ -234,10 +248,10 @@ public final class InventoryTests {
                 return;
             }
 
-            throw new AssertionError(context + ": expected " + expectedType.getSimpleName()
-                    + ", got " + exception.getClass().getSimpleName(), exception);
+            throw new AssertionError(context + EXPECTED_MESSAGE_SEPARATOR + expectedType.getSimpleName()
+                    + ACTUAL_MESSAGE_SEPARATOR + exception.getClass().getSimpleName(), exception);
         }
 
-        throw new AssertionError(context + ": expected " + expectedType.getSimpleName());
+        throw new AssertionError(context + EXPECTED_MESSAGE_SEPARATOR + expectedType.getSimpleName());
     }
 }
