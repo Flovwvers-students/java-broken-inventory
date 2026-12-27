@@ -22,6 +22,12 @@ public final class InventoryTests {
     private static final String ORDINARY_ITEM_CODE = "ordinary";
     private static final String ORDINARY_ITEM_NAME = "Ordinary item";
     private static final String PADDED_ITEM_CODE = " code ";
+    private static final String NEGATIVE_QUANTITY_ITEM_CODE = "negative";
+    private static final String NEGATIVE_QUANTITY_ITEM_NAME = "Negative quantity";
+    private static final String EMPTY_ITEM_CODE = "";
+    private static final String BLANK_ITEM_CODE = "   ";
+    private static final String VALID_ITEM_CODE = "valid";
+    private static final String SNAPSHOT_ADDITION_CODE = "new";
     private static final String EMPTY_ITEM_NAME = "";
     private static final String MISSING_ITEM_CODE = "missing";
     private static final String EXPECTED_MESSAGE_SEPARATOR = ": expected ";
@@ -127,7 +133,7 @@ public final class InventoryTests {
     }
 
     private static void testNegativeQuantity() {
-        Item item = new Item("negative", "Negative quantity", NEGATIVE_QUANTITY);
+        Item item = new Item(NEGATIVE_QUANTITY_ITEM_CODE, NEGATIVE_QUANTITY_ITEM_NAME, NEGATIVE_QUANTITY);
         Item emptyNameItem = new Item(PADDED_ITEM_CODE, EMPTY_ITEM_NAME, NEGATIVE_QUANTITY);
 
         expectEqual(ZERO_QUANTITY, item.getQuantity(), "Negative initial quantity");
@@ -141,11 +147,11 @@ public final class InventoryTests {
         expectThrows(IllegalArgumentException.class,
                 () -> new Item(null, POTION_NAME, SINGLE_ITEM), "Null code");
         expectThrows(IllegalArgumentException.class,
-                () -> new Item("", POTION_NAME, SINGLE_ITEM), "Empty code");
+                () -> new Item(EMPTY_ITEM_CODE, POTION_NAME, SINGLE_ITEM), "Empty code");
         expectThrows(IllegalArgumentException.class,
-                () -> new Item("   ", POTION_NAME, SINGLE_ITEM), "Blank code");
+                () -> new Item(BLANK_ITEM_CODE, POTION_NAME, SINGLE_ITEM), "Blank code");
         expectThrows(NullPointerException.class,
-                () -> new Item("valid", null, SINGLE_ITEM), "Null name");
+                () -> new Item(VALID_ITEM_CODE, null, SINGLE_ITEM), "Null name");
     }
 
     private static void testCodesSnapshot() {
@@ -158,7 +164,7 @@ public final class InventoryTests {
         List<String> snapshot = inventory.listCodes();
 
         expectThrows(UnsupportedOperationException.class,
-                () -> snapshot.add("new"), "Snapshot cannot be modified");
+                () -> snapshot.add(SNAPSHOT_ADDITION_CODE), "Snapshot cannot be modified");
         expectThrows(UnsupportedOperationException.class,
                 () -> snapshot.remove(POTION_CODE), "Snapshot cannot remove an item");
 
